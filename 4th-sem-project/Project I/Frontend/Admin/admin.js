@@ -98,6 +98,13 @@ async function fetchDashboardStats() {
       animateValue("products", 0, data.stats.total_products, 1500);
       animateValue("farmers", 0, data.stats.total_farmers, 1500);
       animateValue("consumers", 0, data.stats.total_consumers, 1500);
+      const ratingEl = document.getElementById("platformRating");
+      if (ratingEl) {
+        ratingEl.textContent =
+          data.stats.total_reviews > 0
+            ? `★ ${Number(data.stats.avg_platform_rating).toFixed(1)} (${data.stats.total_reviews})`
+            : "No ratings";
+      }
     } else {
       console.error("Failed to load stats:", data.message);
     }

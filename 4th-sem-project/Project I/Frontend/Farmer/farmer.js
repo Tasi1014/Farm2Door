@@ -86,6 +86,13 @@ function fetchDashboardStats() {
         if (earnings)
           earnings.textContent = "Rs. " + stats.total_earnings.toLocaleString();
         if (orders) orders.textContent = stats.total_orders;
+        const sellerRatingEl = document.getElementById("sellerRating");
+        if (sellerRatingEl) {
+          sellerRatingEl.textContent =
+            stats.review_count > 0
+              ? `★ ${Number(stats.avg_seller_rating).toFixed(1)} (${stats.review_count})`
+              : "No ratings";
+        }
 
         // Update sidebar names
         const sidebarName = document.getElementById("sidebarFarmerName");

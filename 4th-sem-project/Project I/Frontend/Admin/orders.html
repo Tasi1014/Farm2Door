@@ -87,25 +87,22 @@
         </div>
       </div>
 
-      <div class="orders-tabs">
-        <button class="tab-btn active" onclick="setFilter('dispatched')">
-          From Farmers
-        </button>
-        <button class="tab-btn" onclick="setFilter('pickup')">
-          Ready for Pickup
-        </button>
-        <button class="tab-btn" onclick="setFilter('collected')">
-          Collected
-        </button>
-        <button class="tab-btn" onclick="setFilter('cancelled')">
-          Cancelled/Refunds
-        </button>
+      <div class="orders-filter-bar" style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin:16px 0 22px;">
+        <label for="orderStatusFilter" style="font-weight:600; color:#374151; font-size:0.92rem;">Filter Status:</label>
+        <select id="orderStatusFilter" onchange="setFilter(this.value)" style="appearance:none; -webkit-appearance:none; background:#fff url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23008000%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polyline points=%226 9 12 15 18 9%22/></svg>') no-repeat right 14px center; border:1.5px solid #d1d5db; border-radius:10px; padding:10px 42px 10px 16px; font-size:0.95rem; font-weight:600; color:#1f2937; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.05); outline:none; min-width:190px;">
+          <option value="dispatched" selected>From Farmers</option>
+          <option value="pickup">Ready for Pickup</option>
+          <option value="collected">Collected</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="refunds">Refunds</option>
+        </select>
       </div>
 
       <div id="orders-container" class="orders-list">
         <!-- Orders will be loaded here dynamically -->
         <p>Loading orders...</p>
       </div>
+      <div id="orders-pagination" style="display:flex; justify-content:center; align-items:center; gap:8px; margin:24px 0 10px; flex-wrap:wrap;"></div>
     </div>
 
     <!-- Order Detail Modal -->

@@ -2,6 +2,7 @@
 session_start();
 require "../connection.php";
 require "stripe_config.php";
+require_once "../send_low_stock_alert.php";
 
 $session_id = $_GET['session_id'] ?? null;
 
@@ -67,6 +68,8 @@ try {
 
         mysqli_stmt_bind_param($stockStmt, "ii", $item['quantity'], $item['product_id']);
         mysqli_stmt_execute($stockStmt);
+
+        checkAndSendLowStockAlert($conn, $item['product_id']);
     }
 
     // 3. Insert into payments

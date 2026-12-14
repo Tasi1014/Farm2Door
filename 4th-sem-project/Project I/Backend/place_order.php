@@ -59,6 +59,8 @@ function insertPayment($conn, $order_id, $payment_method) {
     mysqli_stmt_execute($stmt);
 }
 
+require_once __DIR__ . '/send_low_stock_alert.php';
+
 function insertOrderItemsAndUpdateStock($conn, $order_id, $cartItems) {
     $itemSql = "INSERT INTO order_items 
                 (order_id, product_id, product_name, image, farmer_id, quantity, price_per_unit, subtotal)
@@ -85,6 +87,8 @@ function insertOrderItemsAndUpdateStock($conn, $order_id, $cartItems) {
 
         mysqli_stmt_bind_param($stockStmt, "ii", $item['quantity'], $item['product_id']);
         mysqli_stmt_execute($stockStmt);
+
+        checkAndSendLowStockAlert($conn, $item['product_id']);
     }
 }
 

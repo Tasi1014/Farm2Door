@@ -10,7 +10,9 @@ $response = [
         'total_products' => 0,
         'total_earnings' => 0,
         'total_orders' => 0,
-        'low_stock' => 0
+        'low_stock' => 0,
+        'avg_seller_rating' => 0,
+        'review_count' => 0
     ],
     'message' => ''
 ];
@@ -67,6 +69,18 @@ try {
     }
 
     $response['success'] = true;
+
+    // 3. Seller Rating Analytics
+    $revSql = "SELECT COUNT(*) as review_count, COALESCE(ROUND(AVG(seller_rating), 1), 0) as avg_rating FROM reviews WHERE farmer_id = ?";
+    $stmt3 = mysqli_prepare($conn, $revSql);
+    if ($stmt3) {
+        mysqli_stmt_bind_param($stmt3, "i", $farmer_id);
+        mysqli_stmt_execute($stmt3);
+        $revData = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt3));
+        $response['stats']['avg_seller_rating'] = (float)($revData['avg_rating'] ?? 0);
+        $response['stats']['review_count'] = (int)($revData['review_count'] ?? 0);
+        mysqli_stmt_close($stmt3);
+    }
 
 } catch (Exception $e) {
     $response['success'] = false;

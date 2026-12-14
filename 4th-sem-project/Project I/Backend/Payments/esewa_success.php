@@ -1,6 +1,7 @@
 <?php
 session_start();
 require "../connection.php";
+require_once "../send_low_stock_alert.php";
 
 // eSewa sends a GET request to this URL on success with 'data' parameter (base64 encoded JSON)
 $data = $_GET['data'] ?? null;
@@ -99,6 +100,8 @@ try {
 
         mysqli_stmt_bind_param($stockStmt, "ii", $item['quantity'], $item['product_id']);
         mysqli_stmt_execute($stockStmt);
+
+        checkAndSendLowStockAlert($conn, $item['product_id']);
     }
 
     // 3. Insert into payments

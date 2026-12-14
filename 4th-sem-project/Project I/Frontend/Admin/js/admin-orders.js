@@ -1,5 +1,7 @@
 let allOrders = [];
 let currentFilter = "dispatched";
+let adminOrdersPage = 1;
+const ORDERS_PER_PAGE = 4;
 
 document.addEventListener("DOMContentLoaded", () => {
   fetchOrders();
@@ -20,17 +22,7 @@ function fetchOrders() {
 
 function setFilter(filter) {
   currentFilter = filter;
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    const text = btn.innerText.toLowerCase();
-    if (filter === "dispatched")
-      btn.classList.toggle("active", text.includes("farmers"));
-    else if (filter === "pickup")
-      btn.classList.toggle("active", text.includes("pickup"));
-    else if (filter === "collected")
-      btn.classList.toggle("active", text.includes("collected"));
-    else if (filter === "cancelled")
-      btn.classList.toggle("active", text.includes("cancelled"));
-  });
+  adminOrdersPage = 1;
   renderOrders();
 }
 
@@ -46,18 +38,34 @@ function renderOrders() {
     if (currentFilter === "collected") return status === "fulfilled";
     if (currentFilter === "cancelled")
       return status === "cancelled" || status === "rejected";
+    if (currentFilter === "refunds") {
+      const pStatus = (order.p_status || order.payment_status || "").toLowerCase();
+      return (
+        pStatus === "refunded" ||
+        ((status === "cancelled" || status === "rejected") &&
+          order.payment_method === "ONLINE" &&
+          pStatus === "paid")
+      );
+    }
     return true;
   });
 
+  const paginationEl = document.getElementById("orders-pagination");
   if (filtered.length === 0) {
     container.innerHTML = `<div class="empty-state">
             <i class="fa-solid fa-clipboard-check"></i>
             <h3>No orders found in this category.</h3>
         </div>`;
+    if (paginationEl) paginationEl.innerHTML = "";
     return;
   }
 
-  filtered.forEach((order) => {
+  const totalPages = Math.ceil(filtered.length / ORDERS_PER_PAGE);
+  if (adminOrdersPage > totalPages) adminOrdersPage = totalPages;
+  const startIdx = (adminOrdersPage - 1) * ORDERS_PER_PAGE;
+  const paginatedOrders = filtered.slice(startIdx, startIdx + ORDERS_PER_PAGE);
+
+  paginatedOrders.forEach((order) => {
     const card = document.createElement("div");
     card.className = `order-card ${order.order_status
       .toLowerCase()
@@ -119,6 +127,36 @@ function renderOrders() {
         `;
     container.appendChild(card);
   });
+
+  renderOrdersPagination(totalPages);
+}
+
+function renderOrdersPagination(totalPages) {
+  const paginationEl = document.getElementById("orders-pagination");
+  if (!paginationEl) return;
+  paginationEl.innerHTML = "";
+  if (totalPages <= 1) return;
+
+  const mkBtn = (label, page, disabled, active) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = label;
+    btn.disabled = disabled;
+    btn.style.cssText = `padding:7px 14px; border-radius:8px; border:1px solid ${active ? "#008000" : "#d1d5db"}; background:${active ? "#008000" : "#fff"}; color:${active ? "#fff" : "#1f2937"}; font-weight:600; font-size:0.88rem; cursor:${disabled ? "not-allowed" : "pointer"}; opacity:${disabled ? "0.45" : "1"};`;
+    if (!disabled) {
+      btn.addEventListener("click", () => {
+        adminOrdersPage = page;
+        renderOrders();
+      });
+    }
+    return btn;
+  };
+
+  paginationEl.appendChild(mkBtn("Previous", adminOrdersPage - 1, adminOrdersPage <= 1, false));
+  for (let i = 1; i <= totalPages; i++) {
+    paginationEl.appendChild(mkBtn(String(i), i, false, i === adminOrdersPage));
+  }
+  paginationEl.appendChild(mkBtn("Next", adminOrdersPage + 1, adminOrdersPage >= totalPages, false));
 }
 
 function updateStatus(e, orderId, status) {

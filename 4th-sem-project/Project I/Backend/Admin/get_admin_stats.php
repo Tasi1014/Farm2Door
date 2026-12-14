@@ -11,7 +11,9 @@ $response = [
         'total_orders' => 0,
         'total_products' => 0,
         'total_farmers' => 0,
-        'total_consumers' => 0
+        'total_consumers' => 0,
+        'avg_platform_rating' => 0,
+        'total_reviews' => 0
     ],
     'message' => ''
 ];
@@ -51,6 +53,15 @@ try {
     $consumerRes = mysqli_query($conn, $consumerSql);
     $consumerData = mysqli_fetch_assoc($consumerRes);
     $response['stats']['total_consumers'] = $consumerData['total'] ?? 0;
+
+    // 5. Platform Rating Analytics
+    $revSql = "SELECT COUNT(*) as total_reviews, COALESCE(ROUND(AVG(product_rating), 1), 0) as avg_rating FROM reviews";
+    $revRes = mysqli_query($conn, $revSql);
+    if ($revRes) {
+        $revData = mysqli_fetch_assoc($revRes);
+        $response['stats']['avg_platform_rating'] = (float)($revData['avg_rating'] ?? 0);
+        $response['stats']['total_reviews'] = (int)($revData['total_reviews'] ?? 0);
+    }
 
     $response['success'] = true;
 

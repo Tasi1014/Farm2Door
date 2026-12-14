@@ -1,5 +1,7 @@
 let allOrders = [];
 let currentFilter = "pending";
+let currentPage = 1;
+const ORDERS_PER_PAGE = 4;
 
 document.addEventListener("DOMContentLoaded", () => {
   fetchOrders();
@@ -20,12 +22,7 @@ function fetchOrders() {
 
 function setFilter(filter) {
   currentFilter = filter;
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.classList.toggle(
-      "active",
-      btn.innerText.toLowerCase().includes(filter),
-    );
-  });
+  currentPage = 1;
   renderOrders();
 }
 
@@ -44,20 +41,27 @@ function renderOrders() {
         status === "ready for pickup"
       );
     if (currentFilter === "fulfilled") return status === "fulfilled";
-    if (currentFilter === "cancelled")
-      return status === "cancelled" || status === "rejected";
+    if (currentFilter === "cancelled") return status === "cancelled";
+    if (currentFilter === "rejected") return status === "rejected";
     return true;
   });
 
+  const paginationEl = document.getElementById("orders-pagination");
   if (filtered.length === 0) {
     container.innerHTML = `<div class="empty-state">
             <i class="fa-solid fa-clipboard-list"></i>
             <h3>No orders found in this category.</h3>
         </div>`;
+    if (paginationEl) paginationEl.innerHTML = "";
     return;
   }
 
-  filtered.forEach((order) => {
+  const totalPages = Math.ceil(filtered.length / ORDERS_PER_PAGE);
+  if (currentPage > totalPages) currentPage = totalPages;
+  const startIdx = (currentPage - 1) * ORDERS_PER_PAGE;
+  const paginatedOrders = filtered.slice(startIdx, startIdx + ORDERS_PER_PAGE);
+
+  paginatedOrders.forEach((order) => {
     const card = document.createElement("div");
     card.className = `order-card ${order.order_status.toLowerCase()}`;
 
@@ -107,6 +111,36 @@ function renderOrders() {
         `;
     container.appendChild(card);
   });
+
+  renderOrdersPagination(totalPages);
+}
+
+function renderOrdersPagination(totalPages) {
+  const paginationEl = document.getElementById("orders-pagination");
+  if (!paginationEl) return;
+  paginationEl.innerHTML = "";
+  if (totalPages <= 1) return;
+
+  const mkBtn = (label, page, disabled, active) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = label;
+    btn.disabled = disabled;
+    btn.style.cssText = `padding:7px 14px; border-radius:8px; border:1px solid ${active ? "#008000" : "#d1d5db"}; background:${active ? "#008000" : "#fff"}; color:${active ? "#fff" : "#1f2937"}; font-weight:600; font-size:0.88rem; cursor:${disabled ? "not-allowed" : "pointer"}; opacity:${disabled ? "0.45" : "1"};`;
+    if (!disabled) {
+      btn.addEventListener("click", () => {
+        currentPage = page;
+        renderOrders();
+      });
+    }
+    return btn;
+  };
+
+  paginationEl.appendChild(mkBtn("Previous", currentPage - 1, currentPage <= 1, false));
+  for (let i = 1; i <= totalPages; i++) {
+    paginationEl.appendChild(mkBtn(String(i), i, false, i === currentPage));
+  }
+  paginationEl.appendChild(mkBtn("Next", currentPage + 1, currentPage >= totalPages, false));
 }
 
 function updateStatus(btn, orderId, status, reason = null) {

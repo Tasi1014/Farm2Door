@@ -6,6 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const detailsContent = document.getElementById("order-details-content");
 
   let allOrders = [];
+  let currentTab = "all";
+  let currentPage = 1;
+  const ORDERS_PER_PAGE = 8;
 
   // Initial Fetch
   fetchOrders();
@@ -15,7 +18,9 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => {
       tabBtns.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      renderOrders(btn.dataset.tab);
+      currentTab = btn.dataset.tab;
+      currentPage = 1;
+      renderOrders(currentTab);
     });
   });
 
@@ -74,7 +79,9 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
 
+    const paginationEl = document.getElementById("orders-pagination");
     if (filtered.length === 0) {
+      if (paginationEl) paginationEl.innerHTML = "";
       if (allOrders.length === 0) {
         ordersContainer.innerHTML = `<div class="empty-state">
                   <i class="fa-solid fa-box-open"></i>
@@ -100,7 +107,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    ordersContainer.innerHTML = filtered
+    const totalPages = Math.ceil(filtered.length / ORDERS_PER_PAGE);
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * ORDERS_PER_PAGE;
+    const paginatedOrders = filtered.slice(startIdx, startIdx + ORDERS_PER_PAGE);
+
+    ordersContainer.innerHTML = paginatedOrders
       .map((order) => {
         const orderDate = new Date(order.order_date).toLocaleDateString(
           "en-US",
@@ -168,6 +180,31 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       })
       .join("");
+
+    if (paginationEl) {
+      paginationEl.innerHTML = "";
+      if (totalPages > 1) {
+        const mkBtn = (label, page, disabled, active) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = label;
+          btn.disabled = disabled;
+          btn.style.cssText = `padding:7px 14px; border-radius:8px; border:1px solid ${active ? "#008000" : "#d1d5db"}; background:${active ? "#008000" : "#fff"}; color:${active ? "#fff" : "#1f2937"}; font-weight:600; font-size:0.88rem; cursor:${disabled ? "not-allowed" : "pointer"}; opacity:${disabled ? "0.45" : "1"};`;
+          if (!disabled) {
+            btn.addEventListener("click", () => {
+              currentPage = page;
+              renderOrders(filter);
+            });
+          }
+          return btn;
+        };
+        paginationEl.appendChild(mkBtn("Previous", currentPage - 1, currentPage <= 1, false));
+        for (let i = 1; i <= totalPages; i++) {
+          paginationEl.appendChild(mkBtn(String(i), i, false, i === currentPage));
+        }
+        paginationEl.appendChild(mkBtn("Next", currentPage + 1, currentPage >= totalPages, false));
+      }
+    }
   }
 
   window.viewDetails = async (orderId) => {
