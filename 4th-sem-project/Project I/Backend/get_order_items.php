@@ -29,8 +29,13 @@ if (!$order || $order['customer_id'] != $_SESSION['customer_id']) {
     exit;
 }
 
-// Fetch items from snapshot in order_items
-$sql = "SELECT * FROM order_items WHERE order_id = ?";
+// Fetch items from snapshot in order_items along with any existing review and farmer name
+$sql = "SELECT oi.*, r.review_id, r.product_rating, r.seller_rating, r.product_review,
+               CONCAT(f.firstName, ' ', f.lastName) AS farmer_name
+        FROM order_items oi
+        LEFT JOIN reviews r ON oi.item_id = r.item_id
+        LEFT JOIN farmer_registration f ON oi.farmer_id = f.farmer_id
+        WHERE oi.order_id = ?";
 
 $stmt = mysqli_prepare($conn, $sql);
 mysqli_stmt_bind_param($stmt, "i", $order_id);

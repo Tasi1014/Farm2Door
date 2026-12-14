@@ -417,6 +417,162 @@
         color: var(--f2d-on-surface);
       }
 
+      /* Product & Seller Rating Badges */
+      .detail-rating-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--f2d-on-surface-muted);
+      }
+      .detail-stars {
+        color: #f59e0b;
+        letter-spacing: 1px;
+        font-size: 15px;
+      }
+      .detail-rating-score {
+        font-weight: 700;
+        color: var(--f2d-on-surface);
+      }
+
+      /* Customer Reviews Section */
+      .reviews-card {
+        background-color: var(--f2d-surface-card);
+        border: 1px solid var(--f2d-outline);
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: var(--f2d-shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .reviews-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--f2d-outline);
+      }
+      .reviews-title {
+        margin: 0 0 8px;
+        font-family: var(--f2d-font-display);
+        font-size: 28px;
+        line-height: 36px;
+        color: var(--f2d-on-surface);
+      }
+      .reviews-big-score {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .reviews-big-num {
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--f2d-primary);
+        line-height: 1;
+      }
+      .reviews-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 240px;
+      }
+      .breakdown-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--f2d-on-surface-muted);
+      }
+      .breakdown-bar {
+        flex: 1;
+        height: 8px;
+        background: var(--f2d-surface);
+        border-radius: 9999px;
+        overflow: hidden;
+      }
+      .breakdown-fill {
+        height: 100%;
+        background: var(--f2d-primary);
+        border-radius: 9999px;
+      }
+      .reviews-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .review-item {
+        padding: 16px;
+        border: 1px solid var(--f2d-outline);
+        border-radius: 12px;
+        background: var(--f2d-surface);
+      }
+      .review-item-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .review-buyer {
+        font-weight: 700;
+        color: var(--f2d-on-surface);
+        font-size: 15px;
+      }
+      .verified-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--f2d-primary-container);
+        color: var(--f2d-primary);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        margin-left: 8px;
+      }
+      .review-date {
+        font-size: 12px;
+        color: var(--f2d-on-surface-muted);
+      }
+      .review-text {
+        margin: 6px 0 0;
+        color: var(--f2d-on-surface);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .reviews-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-top: 8px;
+      }
+      .rev-page-btn {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--f2d-outline-strong);
+        background: var(--f2d-surface-card);
+        color: var(--f2d-on-surface);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .rev-page-btn.active {
+        background: var(--f2d-primary);
+        color: #fff;
+        border-color: var(--f2d-primary);
+      }
+      .rev-page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
       @media (max-width: 960px) {
         .detail-showcase {
           grid-template-columns: 1fr;
@@ -493,6 +649,19 @@
         <section class="detail-related-section" id="related-section" hidden>
           <h2 class="detail-related-title" id="related-title">More Fresh Produce</h2>
           <div class="product-cards" id="related-grid"></div>
+        </section>
+
+        <section class="reviews-card" id="reviews-section" hidden>
+          <div class="reviews-header">
+            <div>
+              <h2 class="reviews-title">Customer Reviews</h2>
+              <div class="reviews-big-score" id="reviews-summary-box"></div>
+            </div>
+            <div class="reviews-breakdown" id="reviews-breakdown"></div>
+          </div>
+
+          <div class="reviews-list" id="reviews-list"></div>
+          <div class="reviews-pagination" id="reviews-pagination"></div>
         </section>
       </div>
     </main>

@@ -135,6 +135,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="order-info">
                     <p class="order-total">Rs ${order.total_amount}</p>
                     <div class="order-actions">
+                        ${
+                          order.order_status === "Fulfilled" &&
+                          order.item_count === 1 &&
+                          order.single_item
+                            ? `<span id="card-review-cell-${order.single_item.item_id}">
+                                ${
+                                  order.single_item.review_id
+                                    ? `<span class="reviewed-badge">★ ${Number(order.single_item.product_rating).toFixed(1)} Reviewed</span>`
+                                    : `<button type="button" class="btn-rate" onclick='openReviewModal(${JSON.stringify({
+                                        item_id: order.single_item.item_id,
+                                        product_name: order.single_item.product_name,
+                                        image: order.single_item.image,
+                                        farmer_name: order.single_item.farmer_name || "Local Farmer",
+                                      })})'>Rate &amp; Review</button>`
+                                }
+                              </span>`
+                            : ""
+                        }
                         <button class="btn-detail" onclick="viewDetails(${
                           order.order_id
                         })">View Items</button>
@@ -165,6 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (data.success) {
         const order = allOrders.find((o) => o.order_id == orderId);
+        const isFulfilled = order && order.order_status === "Fulfilled";
 
         detailsContent.innerHTML = `
                 <div class="detail-section">
@@ -176,6 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 <th>Price</th>
                                 <th>Qty</th>
                                 <th>Subtotal</th>
+                                ${isFulfilled ? "<th>Review</th>" : ""}
                             </tr>
                         </thead>
                         <tbody>
@@ -192,6 +212,22 @@ document.addEventListener("DOMContentLoaded", () => {
                                     <td>Rs ${item.price_per_unit}</td>
                                     <td>${item.quantity}</td>
                                     <td>Rs ${item.subtotal}</td>
+                                    ${
+                                      isFulfilled
+                                        ? `<td id="review-cell-${item.item_id}">
+                                            ${
+                                              item.review_id
+                                                ? `<span class="reviewed-badge">★ ${Number(item.product_rating).toFixed(1)} Reviewed</span>`
+                                                : `<button type="button" class="btn-rate" onclick='openReviewModal(${JSON.stringify({
+                                                    item_id: item.item_id,
+                                                    product_name: item.product_name,
+                                                    image: item.image,
+                                                    farmer_name: item.farmer_name || "Local Farmer",
+                                                  })})'>Rate &amp; Review</button>`
+                                            }
+                                          </td>`
+                                        : ""
+                                    }
                                 </tr>
                             `,
                               )
@@ -277,4 +313,118 @@ document.addEventListener("DOMContentLoaded", () => {
       alert("Failed to connect to server.");
     }
   };
+
+  // --- Rate & Review Modal Logic ---
+  const reviewModal = document.getElementById("review-modal");
+  const closeReviewModal = document.getElementById("close-review-modal");
+  const reviewForm = document.getElementById("review-form");
+  const reviewError = document.getElementById("review-error");
+  let selectedProductRating = 0;
+  let selectedSellerRating = 0;
+
+  function setupStarPicker(containerId, onSelect) {
+    const picker = document.getElementById(containerId);
+    if (!picker) return;
+    const buttons = picker.querySelectorAll("button");
+
+    const paint = (val, cls) => {
+      buttons.forEach((btn) => {
+        const bVal = Number(btn.dataset.val);
+        btn.classList.toggle(cls, bVal <= val);
+      });
+    };
+
+    buttons.forEach((btn) => {
+      const val = Number(btn.dataset.val);
+      btn.addEventListener("mouseenter", () => paint(val, "hovered"));
+      btn.addEventListener("mouseleave", () => paint(0, "hovered"));
+      btn.addEventListener("click", () => {
+        onSelect(val);
+        paint(val, "active");
+      });
+    });
+  }
+
+  setupStarPicker("product-star-picker", (val) => {
+    selectedProductRating = val;
+  });
+  setupStarPicker("seller-star-picker", (val) => {
+    selectedSellerRating = val;
+  });
+
+  window.openReviewModal = (item) => {
+    selectedProductRating = 0;
+    selectedSellerRating = 0;
+    document
+      .querySelectorAll("#product-star-picker button, #seller-star-picker button")
+      .forEach((b) => b.classList.remove("active", "hovered"));
+
+    document.getElementById("rev-item-id").value = item.item_id;
+    document.getElementById("rev-prod-img").src = `../../Images/products/${item.image}`;
+    document.getElementById("rev-prod-name").textContent = item.product_name;
+    document.getElementById("rev-farmer-name").textContent = `Sold by: ${item.farmer_name}`;
+    document.getElementById("rev-message").value = "";
+    reviewError.style.display = "none";
+    reviewError.textContent = "";
+    reviewModal.style.display = "flex";
+  };
+
+  if (closeReviewModal) {
+    closeReviewModal.onclick = () => (reviewModal.style.display = "none");
+  }
+  window.addEventListener("click", (event) => {
+    if (event.target === reviewModal) reviewModal.style.display = "none";
+  });
+
+  if (reviewForm) {
+    reviewForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const itemId = Number(document.getElementById("rev-item-id").value);
+      const message = document.getElementById("rev-message").value.trim();
+      const submitBtn = document.getElementById("submit-review-btn");
+
+      if (selectedProductRating < 1 || selectedSellerRating < 1) {
+        reviewError.textContent = "Please select both a product rating and a seller rating.";
+        reviewError.style.display = "block";
+        return;
+      }
+
+      reviewError.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      try {
+        const res = await fetch("../../Backend/submit_review.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            item_id: itemId,
+            product_rating: selectedProductRating,
+            seller_rating: selectedSellerRating,
+            product_review: message,
+          }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          reviewModal.style.display = "none";
+          const badgeHtml = `<span class="reviewed-badge">★ ${Number(selectedProductRating).toFixed(1)} Reviewed</span>`;
+          const cell = document.getElementById(`review-cell-${itemId}`);
+          if (cell) cell.innerHTML = badgeHtml;
+          const cardCell = document.getElementById(`card-review-cell-${itemId}`);
+          if (cardCell) cardCell.innerHTML = badgeHtml;
+        } else {
+          reviewError.textContent = data.message || "Could not submit review.";
+          reviewError.style.display = "block";
+        }
+      } catch (err) {
+        console.error("Submit review error:", err);
+        reviewError.textContent = "Network error. Please try again.";
+        reviewError.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Review";
+      }
+    });
+  }
 });

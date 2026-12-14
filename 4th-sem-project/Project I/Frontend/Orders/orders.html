@@ -20,6 +20,140 @@
     <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="orders.css" />
+    <style>
+      .btn-rate {
+        background: #008000;
+        color: #fff;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 9999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s ease;
+      }
+      .btn-rate:hover {
+        background: #006e00;
+      }
+      .reviewed-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #e8f5e9;
+        color: #008000;
+        border: 1px solid #becab6;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .review-modal-content {
+        max-width: 480px;
+        width: 92%;
+        background: #fff;
+        border-radius: 16px;
+        padding: 28px;
+        position: relative;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      }
+      .review-product-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px;
+        background: #eaf6ec;
+        border-left: 3px solid #008000;
+        border-radius: 10px;
+        margin: 14px 0 18px;
+      }
+      .review-product-head img {
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+        object-fit: cover;
+      }
+      .review-product-head h4 {
+        margin: 0 0 2px;
+        color: #008000;
+        font-size: 1.05rem;
+      }
+      .review-product-head p {
+        margin: 0;
+        color: #5a605b;
+        font-size: 0.85rem;
+      }
+      .review-field {
+        margin-bottom: 16px;
+      }
+      .review-field label {
+        display: block;
+        font-weight: 600;
+        color: #1a201c;
+        margin-bottom: 6px;
+        font-size: 0.92rem;
+      }
+      .star-picker {
+        display: inline-flex;
+        gap: 6px;
+      }
+      .star-picker button {
+        background: none;
+        border: none;
+        font-size: 1.65rem;
+        color: #d1d5db;
+        cursor: pointer;
+        padding: 0 2px;
+        transition: color 0.12s ease, transform 0.12s ease;
+      }
+      .star-picker button.active,
+      .star-picker button.hovered {
+        color: #f59e0b;
+      }
+      .star-picker button:hover {
+        transform: scale(1.1);
+      }
+      .review-textarea {
+        width: 100%;
+        min-height: 90px;
+        padding: 10px 12px;
+        border: 1px solid #becab6;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.92rem;
+        resize: vertical;
+        box-sizing: border-box;
+      }
+      .review-textarea:focus {
+        outline: none;
+        border-color: #008000;
+      }
+      .review-error {
+        color: #e53935;
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+        display: none;
+      }
+      .review-submit-btn {
+        width: 100%;
+        padding: 12px;
+        background: #008000;
+        color: #fff;
+        border: none;
+        border-radius: 9999px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .review-submit-btn:hover:not(:disabled) {
+        background: #006e00;
+      }
+      .review-submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    </style>
   </head>
   <body>
     <main class="orders-page">
@@ -56,6 +190,63 @@
         <div id="order-details-content">
           <!-- Details will be loaded here -->
         </div>
+      </div>
+    </div>
+
+    <!-- Rate & Review Modal -->
+    <div id="review-modal" class="modal">
+      <div class="modal-content review-modal-content">
+        <span class="close-modal" id="close-review-modal">&times;</span>
+        <h3 style="margin: 0; color: #008000;">Rate &amp; Review</h3>
+
+        <div class="review-product-head">
+          <img id="rev-prod-img" src="../../Images/logo.png" alt="" />
+          <div>
+            <h4 id="rev-prod-name">Product</h4>
+            <p id="rev-farmer-name">Sold by: Farmer</p>
+          </div>
+        </div>
+
+        <form id="review-form">
+          <input type="hidden" id="rev-item-id" />
+
+          <div class="review-field">
+            <label>Product Rating</label>
+            <div class="star-picker" id="product-star-picker" aria-label="Product rating">
+              <button type="button" data-val="1" aria-label="1 star">★</button>
+              <button type="button" data-val="2" aria-label="2 stars">★</button>
+              <button type="button" data-val="3" aria-label="3 stars">★</button>
+              <button type="button" data-val="4" aria-label="4 stars">★</button>
+              <button type="button" data-val="5" aria-label="5 stars">★</button>
+            </div>
+          </div>
+
+          <div class="review-field">
+            <label for="rev-message">Review Message (Optional)</label>
+            <textarea
+              id="rev-message"
+              class="review-textarea"
+              placeholder="Share your experience with the freshness and quality..."
+            ></textarea>
+          </div>
+
+          <div class="review-field">
+            <label>Seller Rating — How was the farmer's service?</label>
+            <div class="star-picker" id="seller-star-picker" aria-label="Seller rating">
+              <button type="button" data-val="1" aria-label="1 star">★</button>
+              <button type="button" data-val="2" aria-label="2 stars">★</button>
+              <button type="button" data-val="3" aria-label="3 stars">★</button>
+              <button type="button" data-val="4" aria-label="4 stars">★</button>
+              <button type="button" data-val="5" aria-label="5 stars">★</button>
+            </div>
+          </div>
+
+          <p id="review-error" class="review-error"></p>
+
+          <button type="submit" id="submit-review-btn" class="review-submit-btn">
+            Submit Review
+          </button>
+        </form>
       </div>
     </div>
 
