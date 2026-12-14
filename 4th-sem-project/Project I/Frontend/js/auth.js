@@ -59,7 +59,7 @@ function checkAuth() {
             profileLink.querySelector("#profile-dropdown");
 
           if (profileBtn) {
-            profileBtn.innerHTML = `<i class="fa-solid fa-user-circle"></i> <span>${data.name}</span>`;
+            profileBtn.innerHTML = `<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">account_circle</span> <span id="user-name">${data.name}</span>`;
           }
           if (profileDropdown) {
             profileDropdown.innerHTML = `

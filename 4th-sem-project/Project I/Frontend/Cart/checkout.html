@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Checkout - Farm2Door</title>
-    <link rel="stylesheet" href="../css/navbar.css" />
+    <link rel="shortcut icon" href="../../Images/logo.png" type="image/x-icon" />
     <link rel="stylesheet" href="../css/components.css" />
-    <link rel="stylesheet" href="../Home/style.css" />
+    <link rel="stylesheet" href="../css/theme.css" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
@@ -145,35 +145,9 @@
       }
     </style>
   </head>
-  <body>
-    <!-- Navbar -->
-    <header>
-      <nav class="navbar">
-        <div class="logo">
-          <img src="../../Images/logo.png" alt="Farm2Door Logo" />
-        </div>
-        <ul class="nav-links">
-          <li><a href="../Home/index.html">Home</a></li>
-          <li><a href="../Product/product.html">Products</a></li>
-          <li><a href="../About Us/aboutus.html">About Us</a></li>
-          <li><a href="../Contact Us/contactus.html">Contact Us</a></li>
-          <li id="login-link"><a href="../Login/login.html">Login</a></li>
-          <li id="signup-link">
-            <a href="../Registration/index.html " class="sign-up">Sign Up</a>
-          </li>
-          <li id="profile-link" style="display: none">
-            <a href="#" id="profile-btn"
-              ><i class="fa-solid fa-user"></i>
-              <span id="user-name">User</span></a
-            >
-            <div class="dropdown-content" id="profile-dropdown">
-              <a href="#" id="logout-btn">Logout</a>
-            </div>
-          </li>
-        </ul>
-      </nav>
-    </header>
-
+  <body class="f2d-page">
+    <div id="f2d-header-slot"></div>
+    <main class="f2d-main">
     <div class="checkout-container">
       <!-- Left: Delivery Details -->
       <div class="delivery-details section-card">
@@ -347,5 +321,10 @@
       <input type="text" id="esewa_signature" name="signature" required />
       <input type="submit" value="Submit" />
     </form>
+    </main>
+    <div id="f2d-footer-slot"></div>
+    <script src="../js/layout.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/cart.js"></script>
   </body>
 </html>

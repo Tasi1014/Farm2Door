@@ -69,15 +69,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $mail = new PHPMailer(true);
         try {
             $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com';
+            $mail->Host       = env('SMTP_HOST', 'smtp.gmail.com');
             $mail->SMTPAuth   = true;
-            $mail->Username   = 'tashisherpa10010@gmail.com';
-            $mail->Password   = 'cminnsnqbatexstg';
+            $mail->Username   = env('SMTP_USER');
+            $mail->Password   = env('SMTP_PASS');
             $mail->SMTPSecure = 'tls';
-            $mail->Port       = 587;
+            $mail->Port       = (int)env('SMTP_PORT', 587);
 
-            $mail->setFrom('tashisherpa10010@gmail.com', 'Farm2Door Contact');
-            $mail->addAddress('sherpajack3@gmail.com', 'Admin');
+            $mail->setFrom(env('SMTP_FROM_EMAIL'), 'Farm2Door Contact');
+            $mail->addAddress(env('CONTACT_ADMIN_EMAIL'), 'Admin');
 
             $mail->isHTML(true);
             $mail->Subject = 'New Contact Form Submission';

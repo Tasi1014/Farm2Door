@@ -10,9 +10,11 @@ $response = [
     'errors' => []
 ];
 
+require_once __DIR__ . '/env.php';
+
 //Credentials
-$admin_email = "mahtoneha255@gmail.com";
-$admin_pass = "Neha@001";
+$admin_email = env('ADMIN_EMAIL');
+$admin_pass = env('ADMIN_PASS');
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = isset($_POST['admin-email']) ? trim($_POST['admin-email']) : '';

@@ -33,8 +33,9 @@ try {
 
     $total_amount = $pending['total_amount'];
     $transaction_uuid = $pending['transaction_uuid'];
-    $product_code = "EPAYTEST";
-    $secret_key = "8gBm/:&EnhH.1/q"; 
+    $product_code = env('ESEWA_PRODUCT_CODE', 'EPAYTEST');
+    $secret_key = env('ESEWA_SECRET_KEY', '');
+    $base_url = env('APP_BASE_URL', 'http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I');
 
     $total_amount_str = strval($total_amount);
 
@@ -55,8 +56,8 @@ try {
         'product_delivery_charge' => 0,
         'signed_field_names' => "total_amount,transaction_uuid,product_code",
         'signature' => $signature,
-        'success_url' => "http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I/Backend/Payments/esewa_success.php",
-        'failure_url' => "http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I/Backend/Payments/esewa_failure.php"
+        'success_url' => $base_url . "/Backend/Payments/esewa_success.php",
+        'failure_url' => $base_url . "/Backend/Payments/esewa_failure.php"
     ];
 
 } catch (Exception $e) {

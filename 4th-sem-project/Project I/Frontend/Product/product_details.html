@@ -4,231 +4,504 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Product Details - Farm2Door</title>
-    <link rel="stylesheet" href="../css/navbar.css" />
-    <link rel="stylesheet" href="../css/components.css" />
-    <link rel="stylesheet" href="product.css" />
+    <link rel="shortcut icon" href="../../Images/logo.png" type="image/x-icon" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/theme.css" />
     <style>
-      /* Simple Details Page Styles */
-      .product-details-container {
-        max-width: 1000px;
-        margin: 50px auto;
-        padding: 20px;
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        display: flex;
-        gap: 40px;
-        align-items: flex-start;
-      }
-
-      .product-image {
-        flex: 1;
-        max-width: 50%;
-      }
-
-      .product-image img {
+      .detail-page-wrap {
+        max-width: 1280px;
         width: 100%;
-        height: auto;
-        border-radius: 12px;
-        object-fit: cover;
-        max-height: 500px;
-      }
-
-      .product-info {
-        flex: 1;
-      }
-
-      .product-title {
-        font-size: 2.5rem;
-        color: green;
-        margin-bottom: 10px;
-      }
-
-      .product-category {
-        display: inline-block;
-        background: #e8f5e9;
-        color: green;
-        padding: 5px 12px;
-        border-radius: 20px;
-        font-size: 0.9rem;
-        margin-bottom: 20px;
-        text-transform: capitalize;
-      }
-
-      .product-price {
-        font-size: 2rem;
-        font-weight: bold;
-        color: green;
-        margin-bottom: 20px;
-      }
-
-      .product-price span {
-        font-size: 1rem;
-        color: green;
-        font-weight: normal;
-      }
-
-      .product-description {
-        color: green;
-        line-height: 1.6;
-        margin-bottom: 30px;
-      }
-
-      .stock-status {
-        color: #2e7d32;
-        font-weight: bold;
-        margin-bottom: 20px;
-      }
-
-      .action-buttons {
+        margin: 0 auto;
+        padding: 24px 32px 48px;
         display: flex;
-        gap: 15px;
+        flex-direction: column;
+        gap: 32px;
       }
 
-      .btn-large {
-        padding: 12px 30px;
-        font-size: 1.1rem;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: 0.3s;
+      .detail-breadcrumb {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--f2d-on-surface-muted);
       }
 
-      .add-cart-btn {
-        background: green;
-        color: white;
-      }
-
-      .add-cart-btn:hover {
-        background: linear-gradient(135deg, #006600, #008800);
-        transform: translateY(-3px);
-        box-shadow: 0 10px 30px rgba(0, 128, 0, 0.5);
-      }
-
-      .back-btn {
-        background: green;
-        color: white;
-        font-weight: bold;
+      .detail-breadcrumb a {
+        color: var(--f2d-on-surface-muted);
         text-decoration: none;
-        padding: 12px 20px;
-        border-radius: 8px;
-        display: inline-block;
-        margin-bottom: 20px;
+        transition: color 150ms ease-out;
       }
 
-      .back-btn:hover {
-        background: linear-gradient(135deg, #006600, #008800);
-        transform: translateY(-3px);
-        box-shadow: 0 10px 30px rgba(0, 128, 0, 0.5);
+      .detail-breadcrumb a:hover {
+        color: var(--f2d-primary);
       }
 
-      @media (max-width: 768px) {
-        .product-details-container {
-          flex-direction: column;
+      .detail-breadcrumb .current {
+        color: var(--f2d-on-surface);
+        font-weight: 600;
+      }
+
+      .detail-showcase {
+        background-color: var(--f2d-surface-card);
+        border: 1px solid var(--f2d-outline);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: var(--f2d-shadow-sm);
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 32px;
+        align-items: start;
+      }
+
+      .detail-stage {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        background-color: var(--f2d-surface);
+        border: 1px solid var(--f2d-outline);
+        height: 440px;
+      }
+
+      .detail-stage img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+      }
+
+      .detail-stage:hover img {
+        transform: scale(1.05);
+      }
+
+      .detail-zoom-pill {
+        position: absolute;
+        bottom: 16px;
+        right: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 9999px;
+        background-color: rgba(255, 255, 255, 0.95);
+        border: 1px solid var(--f2d-outline);
+        color: var(--f2d-on-surface);
+        font-size: 13px;
+        box-shadow: var(--f2d-shadow-sm);
+      }
+
+      .detail-zoom-pill .material-symbols-outlined {
+        font-size: 16px;
+        color: var(--f2d-primary);
+      }
+
+      .detail-info {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .detail-cat-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 14px;
+        border-radius: 9999px;
+        background-color: var(--f2d-primary-container);
+        color: var(--f2d-primary);
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: capitalize;
+        width: fit-content;
+      }
+
+      .detail-title {
+        margin: 0;
+        font-family: var(--f2d-font-display);
+        font-size: 36px;
+        line-height: 44px;
+        letter-spacing: -0.5px;
+        font-weight: 600;
+        color: var(--f2d-primary);
+      }
+
+      .detail-subtitle {
+        margin: 4px 0 0;
+        font-size: 15px;
+        line-height: 24px;
+        color: var(--f2d-on-surface-muted);
+      }
+
+      .detail-price-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding-top: 4px;
+      }
+
+      .detail-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+
+      .detail-price {
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 700;
+        color: var(--f2d-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .detail-price-unit {
+        font-size: 15px;
+        color: var(--f2d-on-surface-muted);
+      }
+
+      .detail-tax-note {
+        font-size: 13px;
+        color: var(--f2d-on-surface-muted);
+      }
+
+      .detail-farmer-box {
+        background-color: var(--f2d-mint-callout);
+        border-left: 3px solid var(--f2d-primary);
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .detail-farmer-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
+        background-color: var(--f2d-surface-card);
+        border: 1px solid var(--f2d-outline);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--f2d-primary);
+        flex-shrink: 0;
+      }
+
+      .detail-farmer-avatar .material-symbols-outlined {
+        font-variation-settings: "FILL" 1;
+      }
+
+      .detail-farmer-meta {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .detail-farmer-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--f2d-on-surface-muted);
+      }
+
+      .detail-farmer-name {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 24px;
+        color: var(--f2d-primary);
+      }
+
+      .detail-farmer-badge {
+        font-size: 13px;
+        color: var(--f2d-on-surface-muted);
+      }
+
+      .detail-stock {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--f2d-primary);
+      }
+
+      .detail-stock.low {
+        color: #d97706;
+      }
+
+      .detail-stock.out {
+        color: var(--f2d-cart-badge);
+      }
+
+      .detail-stock .material-symbols-outlined {
+        font-size: 18px;
+        font-variation-settings: "FILL" 1;
+      }
+
+      .detail-stepper-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding-top: 4px;
+      }
+
+      .detail-stepper-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--f2d-on-surface);
+      }
+
+      .detail-stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--f2d-outline-strong);
+        border-radius: 12px;
+        background-color: var(--f2d-surface-card);
+        overflow: hidden;
+      }
+
+      .detail-stepper button {
+        width: 40px;
+        height: 40px;
+        border: 0;
+        background: transparent;
+        color: var(--f2d-on-surface);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 150ms ease-out;
+      }
+
+      .detail-stepper button:hover:not(:disabled) {
+        background-color: var(--f2d-primary-container);
+      }
+
+      .detail-stepper button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .detail-stepper input {
+        width: 48px;
+        height: 40px;
+        text-align: center;
+        border: 0;
+        border-left: 1px solid var(--f2d-outline);
+        border-right: 1px solid var(--f2d-outline);
+        font-family: var(--f2d-font-body);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--f2d-on-surface);
+        font-variant-numeric: tabular-nums;
+        background: var(--f2d-surface-card);
+      }
+
+      .detail-cta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding-top: 8px;
+      }
+
+      .detail-btn-primary {
+        min-height: 48px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        border: 0;
+        background-color: var(--f2d-primary);
+        color: var(--f2d-on-primary);
+        font-family: var(--f2d-font-body);
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: background-color 150ms ease-out;
+      }
+
+      .detail-btn-primary:hover:not(:disabled) {
+        background-color: var(--f2d-primary-hover);
+      }
+
+      .detail-btn-primary:disabled {
+        background-color: #9e9e9e;
+        cursor: not-allowed;
+      }
+
+      .detail-btn-secondary {
+        min-height: 48px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        border: 2px solid var(--f2d-primary);
+        background-color: var(--f2d-surface-card);
+        color: var(--f2d-primary);
+        font-family: var(--f2d-font-body);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 150ms ease-out;
+      }
+
+      .detail-btn-secondary:hover {
+        background-color: var(--f2d-primary-container);
+      }
+
+      /* Tabbed Details */
+      .detail-tabs-card {
+        background-color: var(--f2d-surface-card);
+        border: 1px solid var(--f2d-outline);
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: var(--f2d-shadow-sm);
+      }
+
+      .detail-tablist {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        border-bottom: 1px solid var(--f2d-outline);
+      }
+
+      .detail-tab {
+        padding: 0 0 14px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        font-family: var(--f2d-font-body);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--f2d-on-surface-muted);
+        cursor: pointer;
+        transition: color 150ms ease-out, border-color 150ms ease-out;
+      }
+
+      .detail-tab:hover {
+        color: var(--f2d-on-surface);
+      }
+
+      .detail-tab.active {
+        color: var(--f2d-primary);
+        border-bottom-color: var(--f2d-primary);
+      }
+
+      .detail-panel {
+        padding-top: 20px;
+        max-width: 72ch;
+        font-size: 15px;
+        line-height: 24px;
+        color: var(--f2d-on-surface);
+      }
+
+      .detail-related-section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .detail-related-title {
+        margin: 0;
+        font-family: var(--f2d-font-display);
+        font-size: 28px;
+        line-height: 36px;
+        letter-spacing: -0.25px;
+        font-weight: 600;
+        color: var(--f2d-on-surface);
+      }
+
+      @media (max-width: 960px) {
+        .detail-showcase {
+          grid-template-columns: 1fr;
+          padding: 20px;
         }
-        .product-image {
-          max-width: 100%;
+        .detail-stage {
+          height: 340px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .detail-page-wrap {
+          padding: 16px 16px 36px;
+        }
+        .detail-cta-grid {
+          grid-template-columns: 1fr;
         }
       }
     </style>
   </head>
-  <body>
-    <!-- Navbar -->
-    <header>
-      <nav class="navbar">
-        <div class="hamburger" id="hamburger">
-          <i class="fa fa-bars"></i>
-        </div>
-        <div class="logo">
-          <img
-            src="../../Images/logo.png"
-            alt="Farm2Door Logo"
-            onclick="window.location.href = '../Home/index.html'"
-          />
-        </div>
+  <body class="f2d-page">
+    <div id="f2d-header-slot"></div>
 
-        <ul class="nav-links">
-          <li><a href="../Home/index.html">Home</a></li>
-          <li><a href="product.html" class="active">Products</a></li>
-          <li><a href="../About Us/aboutus.html">About Us</a></li>
-          <li><a href="../Contact Us/contactus.html">Contact Us</a></li>
-          <li id="login-link"><a href="../Login/login.html">Login</a></li>
-          <li id="signup-link">
-            <a href="../Registration/index.html">Sign Up</a>
-          </li>
-          <li id="profile-link" style="display: none">
-            <a href="#" id="profile-btn"
-              ><i class="fa-solid fa-user"></i>
-              <span id="user-name">User</span></a
+    <main class="f2d-main">
+      <div class="detail-page-wrap">
+        <nav aria-label="Breadcrumb" class="detail-breadcrumb" id="detail-breadcrumb">
+          <a href="../Home/index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="product.html">Products</a>
+          <span aria-hidden="true">/</span>
+          <span class="current" aria-current="page">Loading...</span>
+        </nav>
+
+        <section class="detail-showcase" id="details-container">
+          <p style="color: var(--f2d-on-surface-muted);">Loading product details...</p>
+        </section>
+
+        <section class="detail-tabs-card" id="detail-tabs-section" hidden>
+          <div role="tablist" aria-label="Product information" class="detail-tablist">
+            <button
+              role="tab"
+              id="tab-description"
+              aria-selected="true"
+              aria-controls="panel-description"
+              class="detail-tab active"
             >
-            <div class="dropdown-content" id="profile-dropdown">
-              <!-- Will be populated by auth.js -->
-            </div>
-          </li>
-        </ul>
-        <div class="nav-actions">
-          <i class="fa-solid fa-cart-shopping" id="cart" title="View Cart"></i>
-        </div>
-      </nav>
-    </header>
+              Product Description
+            </button>
+            <button
+              role="tab"
+              id="tab-farmer"
+              aria-selected="false"
+              aria-controls="panel-farmer"
+              class="detail-tab"
+            >
+              Farmer Details
+            </button>
+            <button
+              role="tab"
+              id="tab-storage"
+              aria-selected="false"
+              aria-controls="panel-storage"
+              class="detail-tab"
+            >
+              Storage &amp; Freshness Tips
+            </button>
+          </div>
 
-    <!-- Sidebar for Mobile -->
-    <div class="sidebar">
-      <h2>Farm2Door</h2>
-      <ul class="sidebar-links">
-        <li>
-          <a href="../Home/index.html"
-            ><i class="fa-solid fa-house"></i> Home</a
-          >
-        </li>
-        <li>
-          <a href="product.html" class="active"
-            ><i class="fa-solid fa-basket-shopping"></i> Products</a
-          >
-        </li>
-        <li>
-          <a href="../About Us/aboutus.html"
-            ><i class="fa-solid fa-circle-info"></i> About Us</a
-          >
-        </li>
-        <li>
-          <a href="../Contact Us/contactus.html"
-            ><i class="fa-solid fa-envelope"></i> Contact Us</a
-          >
-        </li>
-        <!-- Auth links dynamically added by auth.js -->
-      </ul>
-    </div>
+          <div role="tabpanel" id="panel-description" aria-labelledby="tab-description" class="detail-panel"></div>
+          <div role="tabpanel" id="panel-farmer" aria-labelledby="tab-farmer" class="detail-panel" hidden></div>
+          <div role="tabpanel" id="panel-storage" aria-labelledby="tab-storage" class="detail-panel" hidden></div>
+        </section>
 
-    <!-- Sidebar Overlay -->
-    <div class="sidebar-overlay"></div>
-
-    <div class="product-details-container" id="details-container">
-      <!-- Content will be loaded here -->
-      <p>Loading product details...</p>
-    </div>
-
-    <!-- Footer -->
-    <footer>
-      <div class="footer-content">
-        <p>&copy; 2025 Farm2Door. All rights reserved.</p>
-        <div class="socials">
-          <a href="javascript:void(0)"
-            ><i class="fa-brands fa-facebook-f"></i
-          ></a>
-          <a href="javascript:void(0)"><i class="fa-brands fa-twitter"></i></a>
-          <a href="javascript:void(0)"
-            ><i class="fa-brands fa-instagram"></i
-          ></a>
-        </div>
+        <section class="detail-related-section" id="related-section" hidden>
+          <h2 class="detail-related-title" id="related-title">More Fresh Produce</h2>
+          <div class="product-cards" id="related-grid"></div>
+        </section>
       </div>
-    </footer>
+    </main>
+
+    <div id="f2d-footer-slot"></div>
+
+    <script src="../js/layout.js"></script>
     <script src="../js/auth.js"></script>
-    <script src="../js/product_details.js"></script>
     <script src="../js/cart.js"></script>
+    <script src="../js/product_details.js"></script>
   </body>
 </html>

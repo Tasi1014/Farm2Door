@@ -3,223 +3,107 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Farm2Door</title>
-    <link
-      rel="shortcut icon"
-      href="../../Images/logo.png"
-      type="image/x-icon"
-    />
+    <title>Farm2Door — Fresh Vegetables, Direct from Farmers</title>
+    <link rel="shortcut icon" href="../../Images/logo.png" type="image/x-icon" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="../css/navbar.css" />
     <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
-    <!-- Navbar -->
-    <header>
-      <nav class="navbar">
-        <div class="hamburger" id="hamburger">
-          <i class="fa fa-bars"></i>
-        </div>
-        <div class="logo">
-          <img src="../../Images/logo.png" alt="Farm2Door Logo" />
-        </div>
+  <body class="f2d-page">
+    <div id="f2d-header-slot"></div>
 
-        <ul class="nav-links">
-          <li><a href="../Home/index.html" class="active">Home</a></li>
-          <li><a href="../Product/product.html">Products</a></li>
-          <li><a href="../About Us/aboutus.html">About Us</a></li>
-          <li><a href="../Contact Us/contactus.html">Contact Us</a></li>
-          <li id="login-link"><a href="../Login/login.html">Login</a></li>
-          <li id="signup-link">
-            <a href="../Registration/index.html">Sign Up</a>
-          </li>
-          <li id="profile-link" style="display: none">
-            <a href="#" id="profile-btn"
-              ><i class="fa-solid fa-user-circle"></i>
-              <span id="user-name">User</span></a
-            >
-            <div class="dropdown-content" id="profile-dropdown">
-              <!-- Will be populated by auth.js -->
-            </div>
-          </li>
-        </ul>
-        <div class="nav-actions">
-          <div class="search-container">
-            <input
-              type="text"
-              id="search"
-              placeholder="Search for vegetables..."
-            />
-            <div id="icon">
-              <i class="fa-solid fa-magnifying-glass"></i>
-            </div>
+    <main class="f2d-main">
+      <!-- Full-Width Hero Carousel -->
+      <section id="home" class="hero">
+        <img
+          id="hero-slide-img"
+          src="../../Images/hero.jpg"
+          alt="Organic vegetable farm field in Nepal"
+          class="hero-bg-img"
+        />
+        <div class="hero-scrim"></div>
+
+        <div class="hero-content">
+          <h1 id="hero-headline" class="hero-headline">
+            Fresh Vegetables, <span class="leaf-accent">Direct from Farmers</span> to Your Doorstep
+          </h1>
+          <p id="hero-subtitle" class="hero-subtitle">
+            Enjoy healthy, organic vegetables at fair prices while supporting local farmers.
+          </p>
+          <div class="hero-cta-wrap">
+            <a href="#product" class="hero-cta" id="shop">SHOP NOW</a>
           </div>
-          <i class="fa-solid fa-cart-shopping" id="cart" title="View Cart"></i>
         </div>
-      </nav>
-    </header>
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="hero-content">
-        <h1>Fresh Vegetables, Direct from Farmers to Your Doorstep</h1>
-        <p>
-          Enjoy healthy, organic vegetables at fair prices while supporting
-          local farmers.
-        </p>
-        <a href="#" class="btn" id="shop" onclick="goToProducts()">Shop Now</a>
-      </div>
 
-      <!-- Navigation Buttons -->
-      <button class="hero-btn prev-hero" id="hero-prev">&#10094;</button>
-      <button class="hero-btn next-hero" id="hero-next">&#10095;</button>
-    </section>
+        <button
+          id="hero-prev"
+          type="button"
+          class="hero-arrow hero-arrow-prev"
+          aria-label="Previous slide"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        </button>
 
-    <!-- About Section -->
-    <section class="about">
-      <h2>Why Choose Farm2Door?</h2>
-      <div class="features">
-        <div class="feature">
-          <i class="fa-solid fa-tractor fa-2x"></i>
-          <h3>Support Farmers</h3>
-          <p>We eliminate middlemen and ensure fair pricing for farmers.</p>
+        <button
+          id="hero-next"
+          type="button"
+          class="hero-arrow hero-arrow-next"
+          aria-label="Next slide"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <div class="hero-dots" role="tablist" aria-label="Hero slides">
+          <button
+            type="button"
+            data-slide="0"
+            aria-label="Slide 1"
+            aria-selected="true"
+            class="hero-dot active"
+          ></button>
+          <button
+            type="button"
+            data-slide="1"
+            aria-label="Slide 2"
+            aria-selected="false"
+            class="hero-dot"
+          ></button>
+          <button
+            type="button"
+            data-slide="2"
+            aria-label="Slide 3"
+            aria-selected="false"
+            class="hero-dot"
+          ></button>
         </div>
-        <div class="feature">
-          <i class="fa-solid fa-leaf fa-2x"></i>
-          <h3>Fresh & Organic</h3>
-          <p>Get vegetables directly from farms to your kitchen.</p>
+      </section>
+
+      <!-- Featured Produce Grid Section -->
+      <section class="produce-section" id="product">
+        <div class="produce-header">
+          <h2 class="produce-title">Fresh Farm Produce</h2>
+          <div class="produce-filters">
+            <a href="../Product/product.html" class="filter-pill active" style="text-decoration: none;">
+              View All
+            </a>
+          </div>
         </div>
-        <div class="feature">
-          <i class="fa-solid fa-truck fa-2x"></i>
-          <h3>Fast Delivery</h3>
-          <p>
-            Order easily and receive your vegetables quickly at your doorstep.
+
+        <div class="product-cards" id="produce-grid">
+          <p style="text-align: center; grid-column: 1 / -1; color: var(--f2d-on-surface-muted);">
+            Loading fresh products...
           </p>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <!-- Vegetables Section -->
-    <section class="products" id="product">
-      <h2>Our Vegetables</h2>
-      <div class="product-cards">
-        <!-- Products will be loaded dynamically -->
-        <p style="text-align: center; width: 100%">Loading fresh products...</p>
-      </div>
-    </section>
+    <div id="f2d-footer-slot"></div>
 
-    <!-- Testimonials Section -->
-    <section class="testimonials">
-      <h2>What Our Customers Say</h2>
-      <div class="testimonial-cards">
-        <div class="testimonial">
-          <div class="testimonial-content">
-            <p>
-              "Farm2Door has revolutionized how I buy vegetables. Fresh,
-              organic, and delivered right to my doorstep!"
-            </p>
-            <div class="rating">
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-            </div>
-            <div class="testimonial-author">
-              <h4>Anmol Jogi</h4>
-              <span>Regular Customer</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial">
-          <div class="testimonial-content">
-            <p>
-              "As a farmer, this platform has given me direct access to
-              customers. Fair prices and no middlemen!"
-            </p>
-            <div class="rating">
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-            </div>
-            <div class="testimonial-author">
-              <h4>Asbin Rai</h4>
-              <span>Local Farmer</span>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial">
-          <div class="testimonial-content">
-            <p>
-              "The quality is outstanding and the prices are reasonable. Highly
-              recommend Farm2Door!"
-            </p>
-            <div class="rating">
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-              <i class="fa-solid fa-star"></i>
-            </div>
-            <div class="testimonial-author">
-              <h4>Priya Sharma</h4>
-              <span>Health Enthusiast</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-      <p>&copy; 2025 Farm2Door. All rights reserved.</p>
-      <div class="socials">
-        <a href="javascript:void(0)"><i class="fa-brands fa-facebook-f"></i></a>
-        <a href="javascript:void(0)"><i class="fa-brands fa-twitter"></i></a>
-        <a href="javascript:void(0)"><i class="fa-brands fa-instagram"></i></a>
-      </div>
-    </footer>
-
-    <!-- Sidebar for Mobile -->
-    <div class="sidebar">
-      <h2>Farm2Door</h2>
-      <ul class="sidebar-links">
-        <li>
-          <a href="../Home/index.html" class="active"
-            ><i class="fa-solid fa-house"></i> Home</a
-          >
-        </li>
-        <li>
-          <a href="../Product/product.html"
-            ><i class="fa-solid fa-basket-shopping"></i> Products</a
-          >
-        </li>
-        <li>
-          <a href="../About Us/aboutus.html"
-            ><i class="fa-solid fa-circle-info"></i> About Us</a
-          >
-        </li>
-        <li>
-          <a href="../Contact Us/contactus.html"
-            ><i class="fa-solid fa-envelope"></i> Contact Us</a
-          >
-        </li>
-        <!-- Auth links dynamically added by auth.js -->
-      </ul>
-    </div>
-
-    <!-- Sidebar Overlay -->
-    <div class="sidebar-overlay"></div>
-
+    <script src="../js/layout.js"></script>
     <script src="../js/auth.js"></script>
     <script src="app.js"></script>
     <script src="../js/load_products.js"></script>

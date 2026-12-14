@@ -72,20 +72,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 try {
                     // SMTP settings
                     $mail->isSMTP();
-                    $mail->Host       = 'smtp.gmail.com';
+                    $mail->Host       = env('SMTP_HOST', 'smtp.gmail.com');
                     $mail->SMTPAuth   = true;
-                    $mail->Username   = 'tashisherpa10010@gmail.com';
-                    $mail->Password   = 'cminnsnqbatexstg';
+                    $mail->Username   = env('SMTP_USER');
+                    $mail->Password   = env('SMTP_PASS');
                     $mail->SMTPSecure = 'tls';
-                    $mail->Port       = 587;
+                    $mail->Port       = (int)env('SMTP_PORT', 587);
 
-                    $mail->setFrom('tashisherpa10010@gmail.com', 'Farm2Door Support');
+                    $mail->setFrom(env('SMTP_FROM_EMAIL'), 'Farm2Door Support');
                     $mail->addAddress($email, $userName);
 
                     $mail->isHTML(true);
                     $mail->Subject = 'Password Reset Request - Farm2Door';
 
-                    $resetLink = "http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I/Frontend/Login/reset_password.html?token=" . $token;
+                    $resetLink = env('APP_BASE_URL', 'http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I') . "/Frontend/Login/reset_password.html?token=" . $token;
 
                     $mail->Body = '
                     <div style="font-family:Arial,sans-serif;background:#f4f6f8;padding:20px;">

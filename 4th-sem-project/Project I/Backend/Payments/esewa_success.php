@@ -37,7 +37,8 @@ $queryParams = http_build_query([
     'total_amount' => $total_amount,
     'transaction_uuid' => $transaction_uuid
 ]);
-$verifyUrl = "https://rc-epay.esewa.com.np/api/epay/transaction/status/?" . $queryParams;
+$verifyBaseUrl = env('ESEWA_VERIFY_URL', 'https://rc-epay.esewa.com.np/api/epay/transaction/status/');
+$verifyUrl = $verifyBaseUrl . "?" . $queryParams;
 
 $ch = curl_init($verifyUrl);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

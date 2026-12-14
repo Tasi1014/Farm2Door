@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const categoryFilter = document.getElementById("categoryFilter");
   const clearButton = document.getElementById("clearFilters");
   const resultsCount = document.getElementById("resultsCount");
+  const filterPills = document.querySelectorAll(".filter-pill[data-filter]");
 
   if (!productsContainer) return;
 
@@ -18,13 +19,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if (categoryFilter) categoryFilter.value = initialCategory;
 
+  let activePillCategory = initialCategory;
+
   // 2. Scroll to products if searching
   if (initialSearch) {
     const prodSection = document.getElementById("scroll-section");
     if (prodSection) {
       setTimeout(() => {
         prodSection.scrollIntoView({ behavior: "smooth" });
-      }, 5); // Small delay to ensure rendering starts
+      }, 5);
     }
   }
 
@@ -34,13 +37,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let totalProducts = 0;
 
   // Determine Limit (for Home Page)
-  let limitValue = 0;
   const path = window.location.pathname;
   const isHomePage =
     path.includes("Home") || path.endsWith("index.html") || path === "/";
-  if (isHomePage) {
-    limitValue = 8;
-  }
+  const limitValue = isHomePage ? 4 : itemsPerPage;
 
   // Fetch products initially
   fetchProducts(1);
@@ -48,19 +48,18 @@ document.addEventListener("DOMContentLoaded", () => {
   function fetchProducts(page = 1) {
     currentPage = page;
     const searchTerm = searchInput ? searchInput.value.trim() : "";
-    const category = categoryFilter ? categoryFilter.value : "";
+    const category = categoryFilter
+      ? categoryFilter.value
+      : activePillCategory;
 
     productsContainer.innerHTML =
-      "<p style='text-align: center; width: 100%'>Loading products...</p>";
+      "<p style='text-align: center; grid-column: 1 / -1; color: var(--f2d-on-surface-muted);'>Loading products...</p>";
 
-    // Use itemsPerPage for pagination unless on home page where we might want a fixed low number
-    const currentLimit = isHomePage ? limitValue : itemsPerPage;
-
-    let url = `../../Backend/get_all_products.php?search=${encodeURIComponent(
+    const url = `../../Backend/get_all_products.php?search=${encodeURIComponent(
       searchTerm
     )}&category=${encodeURIComponent(
       category
-    )}&page=${currentPage}&limit=${currentLimit}`;
+    )}&page=${currentPage}&limit=${limitValue}`;
 
     fetch(url)
       .then((res) => res.json())
@@ -78,20 +77,20 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!isHomePage) updatePaginationControls();
         } else {
           productsContainer.innerHTML =
-            "<p>No products found matching your search.</p>";
+            "<p style='text-align: center; grid-column: 1 / -1;'>No products found matching your search.</p>";
           if (resultsCount) resultsCount.textContent = "Showing 0 products";
           hidePagination();
         }
       })
       .catch((err) => {
         console.error(err);
-        productsContainer.innerHTML = "<p>Unable to load products.</p>";
+        productsContainer.innerHTML =
+          "<p style='text-align: center; grid-column: 1 / -1;'>Unable to load products.</p>";
         hidePagination();
       });
   }
 
   function renderProducts(products) {
-    // Client-side Price Filtering
     const maxPrice =
       priceFilter && priceFilter.value
         ? parseFloat(priceFilter.value)
@@ -105,41 +104,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (filteredProducts.length === 0) {
       productsContainer.innerHTML =
-        "<p style='text-align: center; width: 100%'>No products found matching your criteria.</p>";
+        "<p style='text-align: center; grid-column: 1 / -1; color: var(--f2d-on-surface-muted);'>No products found matching your criteria.</p>";
       if (resultsCount) resultsCount.textContent = "Showing 0 products";
       return;
     }
 
     filteredProducts.forEach((product) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      const imgSrc = `../../Images/products/${product.image}`;
-
-      const farmerName =
-        product.firstName && product.lastName
-          ? `${product.firstName} ${product.lastName}`
-          : "Local Farmer";
-
-      card.innerHTML = `
-            <div class="card-badge in-stock">In Stock</div>
-            <img src="${imgSrc}" alt="${product.name}" onerror="this.src='../../Images/logo.png'">
-            <h3>${product.name}</h3>
-            <div class="farmer-label">
-                <i class="fas fa-tractor"></i>
-                <span>Sold by: <span class="farmer-name">${farmerName}</span></span>
-            </div>
-            <p class="para">Rs ${product.price}<span class="unit">/kg</span></p>
-            <div class="card-actions">
-                 <button class="card-btn add-cart-btn" data-id="${product.product_id}">Add to Cart</button>
-            </div>
-      `;
-
-      card.addEventListener("click", (e) => {
-        if (!e.target.classList.contains("add-cart-btn")) {
-          window.location.href = `../Product/product_details.html?id=${product.product_id}`;
-        }
-      });
-
+      const card = createProductCard(product);
       productsContainer.appendChild(card);
     });
 
@@ -148,6 +119,61 @@ document.addEventListener("DOMContentLoaded", () => {
       resultsCount.textContent = `Showing ${filteredProducts.length} products`;
     }
   }
+
+  function createProductCard(product) {
+    const card = document.createElement("article");
+    card.className = "produce-card";
+    card.dataset.category = (product.category || "").toLowerCase();
+
+    const imgSrc = `../../Images/products/${product.image}`;
+    const farmerName =
+      product.firstName && product.lastName
+        ? `${product.firstName} ${product.lastName}`
+        : "Local Farmer";
+    const stock = parseInt(product.stock_quantity, 10) || 0;
+    const isOutOfStock = stock <= 0;
+    const priceFormatted = parseFloat(product.price).toFixed(2);
+
+    card.innerHTML = `
+      <div class="produce-card-media">
+        <img src="${imgSrc}" alt="${product.name}" onerror="this.src='../../Images/logo.png'">
+        <span class="produce-card-badge ${isOutOfStock ? "out-of-stock" : ""}">
+          ${isOutOfStock ? "OUT OF STOCK" : "IN STOCK"}
+        </span>
+      </div>
+      <div class="produce-card-body">
+        <h3 class="produce-card-title">${product.name}</h3>
+        <p class="produce-card-farmer">
+          <span class="material-symbols-outlined" aria-hidden="true">agriculture</span>
+          <span>Sold by: ${farmerName}</span>
+        </p>
+        <p class="produce-card-price">
+          Rs ${priceFormatted} <span class="produce-card-unit">/kg</span>
+        </p>
+      </div>
+      <footer class="produce-card-footer">
+        <button
+          type="button"
+          class="produce-card-btn add-cart-btn"
+          data-id="${product.product_id}"
+          ${isOutOfStock ? "disabled" : ""}
+        >
+          ${isOutOfStock ? "OUT OF STOCK" : "ADD TO CART"}
+        </button>
+      </footer>
+    `;
+
+    card.addEventListener("click", (e) => {
+      if (!e.target.closest(".add-cart-btn")) {
+        window.location.href = `../Product/product_details.html?id=${product.product_id}`;
+      }
+    });
+
+    return card;
+  }
+
+  // Expose shared card builder for product_details.js related produce row
+  window.createFarm2DoorProductCard = createProductCard;
 
   function updatePaginationControls() {
     const totalPages = Math.ceil(totalProducts / itemsPerPage);
@@ -178,7 +204,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (paginationDiv) paginationDiv.style.display = "none";
   }
 
-  // Pagination Button Listeners
   document.getElementById("prevPageBtn")?.addEventListener("click", () => {
     if (currentPage > 1) {
       fetchProducts(currentPage - 1);
@@ -226,19 +251,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Event Listeners
-  if (searchInput) {
-    searchInput.addEventListener("keypress", (e) => {
-      fetchProducts(1); // Reset to page 1 on new search
+  // Home page category filter pills
+  if (filterPills.length > 0) {
+    filterPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        activePillCategory = pill.dataset.filter || "";
+        filterPills.forEach((p) => p.classList.toggle("active", p === pill));
+        fetchProducts(1);
+      });
     });
   }
 
-  if (categoryFilter)
-    categoryFilter.addEventListener("change", () => fetchProducts(1)); // Reset to page 1
-  if (priceFilter)
-    priceFilter.addEventListener("input", () => {
-      fetchProducts(1); // Reset to page 1
+  // Products page filter event listeners
+  if (searchInput) {
+    searchInput.addEventListener("input", () => fetchProducts(1));
+    searchInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") fetchProducts(1);
     });
+  }
+
+  if (categoryFilter) {
+    categoryFilter.addEventListener("change", () => fetchProducts(1));
+  }
+
+  if (priceFilter) {
+    priceFilter.addEventListener("input", () => fetchProducts(1));
+  }
 
   if (clearButton) {
     clearButton.addEventListener("click", () => {

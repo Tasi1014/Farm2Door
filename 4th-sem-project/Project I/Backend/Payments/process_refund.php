@@ -82,14 +82,14 @@ try {
     // 5. Send Automated Email
     $mail = new PHPMailer(true);
     $mail->isSMTP();
-    $mail->Host       = 'smtp.gmail.com';
+    $mail->Host       = env('SMTP_HOST', 'smtp.gmail.com');
     $mail->SMTPAuth   = true;
-    $mail->Username   = 'tashisherpa10010@gmail.com';   // sender email
-    $mail->Password   = 'cminnsnqbatexstg';            // app password
+    $mail->Username   = env('SMTP_USER');   // sender email
+    $mail->Password   = env('SMTP_PASS');            // app password
     $mail->SMTPSecure = 'tls';
-    $mail->Port       = 587;
+    $mail->Port       = (int)env('SMTP_PORT', 587);
 
-    $mail->setFrom('tashisherpa10010@gmail.com', 'Farm2Door');
+    $mail->setFrom(env('SMTP_FROM_EMAIL'), 'Farm2Door');
     $mail->addAddress($order['customer_email'], $order['shipping_name']);
 
     $mail->isHTML(true);

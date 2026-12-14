@@ -40,8 +40,8 @@ try {
         'payment_method_types' => ['card'],
         'line_items' => $line_items,
         'mode' => 'payment',
-        'success_url' => 'http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I/Backend/Payments/stripe_success.php?session_id={CHECKOUT_SESSION_ID}',
-        'cancel_url' => 'http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I/Frontend/Cart/checkout.html?error=Payment Cancelled',
+        'success_url' => env('APP_BASE_URL', 'http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I') . '/Backend/Payments/stripe_success.php?session_id={CHECKOUT_SESSION_ID}',
+        'cancel_url' => env('APP_BASE_URL', 'http://localhost/PROJECT_Farm2Door/4th-sem-project/Project%20I') . '/Frontend/Cart/checkout.html?error=Payment Cancelled',
         'client_reference_id' => $uuid,
         'metadata' => [
             'transaction_uuid' => $uuid,
