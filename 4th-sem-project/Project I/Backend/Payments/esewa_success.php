@@ -2,6 +2,7 @@
 session_start();
 require "../connection.php";
 require_once "../send_low_stock_alert.php";
+require_once __DIR__ . '/../log_interaction.php';
 
 // eSewa sends a GET request to this URL on success with 'data' parameter (base64 encoded JSON)
 $data = $_GET['data'] ?? null;
@@ -117,6 +118,10 @@ try {
     mysqli_stmt_execute($clearStmt);
 
     mysqli_commit($conn);
+
+    foreach ($pending['cart_items'] as $item) {
+        logInteraction($conn, (int)$pending['customer_id'], (int)$item['product_id'], 'purchase');
+    }
 
     // Success! Clear session, send email in background, and redirect
     unset($_SESSION['pending_order']);

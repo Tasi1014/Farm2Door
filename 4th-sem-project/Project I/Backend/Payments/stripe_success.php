@@ -3,6 +3,7 @@ session_start();
 require "../connection.php";
 require "stripe_config.php";
 require_once "../send_low_stock_alert.php";
+require_once __DIR__ . '/../log_interaction.php';
 
 $session_id = $_GET['session_id'] ?? null;
 
@@ -86,6 +87,10 @@ try {
     mysqli_stmt_execute($clearStmt);
 
     mysqli_commit($conn);
+
+    foreach ($pending['cart_items'] as $item) {
+        logInteraction($conn, (int)$pending['customer_id'], (int)$item['product_id'], 'purchase');
+    }
 
     // Success! Clear session and redirect
     unset($_SESSION['pending_order']);

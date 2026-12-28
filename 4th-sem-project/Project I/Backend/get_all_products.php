@@ -1,5 +1,10 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params(0, '/');
+    session_start();
+}
 include 'connection.php';
+require_once __DIR__ . '/log_interaction.php';
 
 header('Content-Type: application/json');
 
@@ -66,6 +71,9 @@ if ($result) {
     // If ID was requested, return just that object (or error if not found)
     if ($id > 0) {
         if (!empty($products)) {
+            if (isset($_SESSION['customer_id'])) {
+                logInteraction($conn, (int)$_SESSION['customer_id'], (int)$products[0]['product_id'], 'view');
+            }
             echo json_encode(['success' => true, 'product' => $products[0]]);
         } else {
             echo json_encode(['success' => false, 'message' => 'Product not found']);

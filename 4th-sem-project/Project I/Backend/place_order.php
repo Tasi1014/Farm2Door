@@ -60,6 +60,7 @@ function insertPayment($conn, $order_id, $payment_method) {
 }
 
 require_once __DIR__ . '/send_low_stock_alert.php';
+require_once __DIR__ . '/log_interaction.php';
 
 function insertOrderItemsAndUpdateStock($conn, $order_id, $cartItems) {
     $itemSql = "INSERT INTO order_items 
@@ -126,6 +127,10 @@ try {
             insertOrderItemsAndUpdateStock($conn, $order_id, $cartItems);
             clearCart($conn, $customer_id);
             mysqli_commit($conn);
+
+            foreach ($cartItems as $item) {
+                logInteraction($conn, (int)$customer_id, (int)$item['product_id'], 'purchase');
+            }
 
             $response['success'] = true;
             $response['message'] = "Order placed with Cash on Delivery.";

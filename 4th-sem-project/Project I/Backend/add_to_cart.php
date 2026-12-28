@@ -6,6 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 include 'connection.php';
+require_once __DIR__ . '/log_interaction.php';
 
 header('Content-Type: application/json');
 
@@ -83,6 +84,10 @@ try {
         mysqli_stmt_close($insertStmt);
     }
     mysqli_stmt_close($stmt);
+
+    if ($response['success']) {
+        logInteraction($conn, (int)$customer_id, (int)$product_id, 'add_to_cart');
+    }
 
     // Return current cart count for UI update (Distinct Items)
     $countSql = "SELECT COUNT(*) as total FROM cart WHERE customer_id = ?";
